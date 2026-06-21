@@ -1,25 +1,11 @@
-FROM golang:1.24-alpine
+FROM golang:1.24
 
 WORKDIR /app
 
-# Install gcc and build tools for CGO (required by go-sqlite3)
-RUN apk add --no-cache gcc musl-dev sqlite-dev
+COPY . .
 
-# Copy go mod files
-COPY go.mod go.sum ./
+RUN go mod tidy
+RUN go build -o urlshortener .
 
-# Download dependencies
-RUN go mod download
-
-# Copy source code
-COPY main.go ./
-
-# Build the application with CGO enabled and proper tags for Alpine/musl
-ENV CGO_ENABLED=1
-RUN go build -tags "libsqlite3" -o urlshortener main.go
-
-# Expose port
 EXPOSE 8000
-
-# Run the binary
-CMD ["./urlshortener"]
+CMD ["./urlshortener"]do
